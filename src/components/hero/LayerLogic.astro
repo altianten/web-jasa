@@ -1,0 +1,64 @@
+---
+/** Lapisan logika: baris kode dan simpul yang saling terhubung. */
+const codeLines = [
+  { indent: 0, widths: [38, 74, 30] },
+  { indent: 20, widths: [52, 40] },
+  { indent: 20, widths: [30, 88] },
+  { indent: 40, widths: [64, 26] },
+  { indent: 40, widths: [44, 52] },
+  { indent: 20, widths: [36] },
+  { indent: 20, widths: [70, 34] },
+  { indent: 0, widths: [24] },
+].map(({ indent, widths }, lineIndex) => {
+  let x = 28 + indent;
+  return widths.map((width, tokenIndex) => {
+    const token = { x, y: 34 + lineIndex * 32, width, accent: (lineIndex + tokenIndex) % 4 === 0 };
+    x += width + 10;
+    return token;
+  });
+});
+
+const inputs = [56, 122, 188, 254];
+const hidden = [89, 155, 221];
+const output = 155;
+---
+
+<svg viewBox="0 0 480 312" aria-hidden="true">
+  {codeLines.flat().map(({ x, y, width, accent }) => (
+    <rect class:list={["token", { accent }]} x={x} y={y} width={width} height="10" rx="5" />
+  ))}
+  <g class="links">
+    {inputs.flatMap((from) => hidden.map((to) => <path d={`M276 ${from} 358 ${to}`} />))}
+    {hidden.map((from) => (
+      <path d={`M358 ${from} 440 ${output}`} />
+    ))}
+  </g>
+  {inputs.map((y) => (
+    <circle class="node" cx="276" cy={y} r="11" />
+  ))}
+  {hidden.map((y) => (
+    <circle class="node" cx="358" cy={y} r="11" />
+  ))}
+  <circle class="node output" cx="440" cy={output} r="16"></circle>
+</svg>
+
+<style>
+  .token {
+    fill: rgb(241 246 242 / 0.55);
+  }
+
+  .accent,
+  .output {
+    fill: #f6a67a;
+  }
+
+  .links {
+    fill: none;
+    stroke: rgb(241 246 242 / 0.28);
+    stroke-width: 2;
+  }
+
+  .node:not(.output) {
+    fill: #bfe3e0;
+  }
+</style>

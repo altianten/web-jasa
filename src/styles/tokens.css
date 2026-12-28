@@ -1,0 +1,155 @@
+/* Semua warna, jarak, dan gerak didefinisikan di sini. Komponen hanya memakai var(). */
+
+:root {
+  /* Warna: permukaan dan teks */
+  --color-ground: #f3f6f2;
+  --color-surface: #ffffff;
+  --color-sunken: #e6ece6;
+  --color-ink: #13231d;
+  --color-muted: #4f6058;
+  --color-line: #d2dbd4;
+
+  /* Warna: aksi */
+  --color-action: #12463a;
+  --color-action-hover: #1b5c4d;
+  --color-on-action: #f3f6f2;
+  --color-highlight: #b34a1c;
+
+  /* Bidang hijau besar: kalkulator dan kontak */
+  --color-field: #12463a;
+  --color-field-raised: #1b5748;
+  --color-on-field: #f1f6f2;
+  --color-on-field-muted: #b4cdc2;
+  --color-field-line: #34705f;
+  --color-apricot: #f6a67a;
+  --color-on-apricot: #2b1408;
+
+  /* Lapisan pada gambar utama */
+  --layer-web: #ffffff;
+  --layer-web-edge: #c3cfc7;
+  --layer-design: #cfe0d6;
+  --layer-design-edge: #9dbaac;
+  --layer-ai: #12463a;
+  --layer-ai-edge: #0a2c24;
+  --layer-data: #f6a67a;
+  --layer-data-edge: #d17a4b;
+
+  /* Alas di belakang screenshot proyek */
+  --mat-apricot: #f6a67a;
+  --mat-sky: #bfe3e0;
+  --mat-sage: #8cc4ae;
+
+  /* Pemandangan di ujung halaman. --scene-night: 0 siang, 1 malam. */
+  --scene-night: 0;
+  --scene-sky: #cfe5dd;
+  --scene-muted: #43564d;
+  --scene-mountain: #a5cdc1;
+  --scene-wordmark: #12463a;
+  --scene-moon: #ffe2c4;
+  --scene-wall: #f3f6f2;
+  --scene-roof: #7a3413;
+  --scene-window: #12463a;
+
+  /* Ruang warna tiap bidang di halaman layanan */
+  --band-web: #e2efea;
+  --band-design: #f3f6f2;
+  --band-data: #fbe3d3;
+  --band-data-muted: #6b4634;
+  --band-data-line: #e6bfa6;
+  --band-data-surface: #fff5ee;
+  --band-ai-sheet: #1f6654;
+  --band-ai-sheet-edge: #0a2c24;
+
+  /* Meja kerja di halaman tentang */
+  --desk-room: #dfe9e1;
+  --desk-frame: #ffffff;
+  --desk-lamp: #12463a;
+
+  --shadow-sheet: 0 24px 48px -16px rgb(6 24 18 / 0.5);
+
+  /* Huruf */
+  --font-sans: "Mona Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --text-small: 0.9375rem;
+  --text-body: 1.0625rem;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-title: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --text-heading: clamp(2rem, 1.5rem + 2.1vw, 3.25rem);
+  --text-display: clamp(2.375rem, 1.55rem + 3.3vw, 4.25rem);
+
+  /* Jarak */
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --content-width: 80rem;
+  --section-space: clamp(4.5rem, 8vw, 7.5rem);
+  --header-height: 4.5rem;
+  --radius-small: 0.5rem;
+  --radius-medium: 0.875rem;
+
+  /* Gerak */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 180ms;
+  --duration-medium: 420ms;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-ground: #0b1613;
+  --color-surface: #13221d;
+  --color-sunken: #0f1c18;
+  --color-ink: #e8f0ea;
+  --color-muted: #9fb3a8;
+  --color-line: #263a32;
+
+  --color-action: #f6a67a;
+  --color-action-hover: #ffbd98;
+  --color-on-action: #2b1408;
+  --color-highlight: #f6a67a;
+
+  --color-field: #10312a;
+  --color-field-raised: #17423a;
+  --color-on-field: #e8f0ea;
+  --color-on-field-muted: #a5c0b4;
+  --color-field-line: #2b5c50;
+
+  --layer-web: #263f36;
+  --layer-web-edge: #172a23;
+  --layer-design: #35584b;
+  --layer-design-edge: #21392f;
+  --layer-ai: #1d6b58;
+  --layer-ai-edge: #12463a;
+  --layer-data: #e8935f;
+  --layer-data-edge: #a95f35;
+
+  --scene-night: 1;
+  --scene-sky: #12303a;
+  --scene-muted: #a9c3c3;
+  --scene-mountain: #1b4450;
+  --scene-wordmark: #d5e6df;
+  --scene-wall: #27423f;
+  --scene-roof: #0f211d;
+  --scene-window: #ffc27a;
+  --weave-leaf: #1d5a50;
+  --weave-leaf-thread: #2f7a65;
+  --weave-clay: #8a4a2a;
+  --weave-clay-thread: #b56d45;
+
+  --band-web: #12211c;
+  --band-design: #0b1613;
+  --band-data: #2b1a12;
+  --band-data-muted: #cdae9b;
+  --band-data-line: #55382a;
+  --band-data-surface: #3a251b;
+  --band-ai-sheet: #1d6b58;
+  --band-ai-sheet-edge: #0a211b;
+
+  --desk-room: #1a2f28;
+  --desk-frame: #3c5a4e;
+  --desk-lamp: #3f8f78;
+
+  --mat-apricot: #c27549;
+  --mat-sky: #467976;
+  --mat-sage: #37705d;
+
+  color-scheme: dark;
+}

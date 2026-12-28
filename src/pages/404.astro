@@ -1,0 +1,35 @@
+---
+import Button from "@/components/Button.astro";
+import { defaultLocale, getDictionary } from "@/i18n";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { localizedPath } from "@/lib/paths";
+
+const text = getDictionary(defaultLocale).notFound;
+---
+
+<BaseLayout locale={defaultLocale} title={text.title} description={text.text} path="/">
+  <section class="container">
+    <h1>{text.title}</h1>
+    <p>{text.text}</p>
+    <Button href={localizedPath(defaultLocale)}>{text.action}</Button>
+  </section>
+</BaseLayout>
+
+<style>
+  section {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1.25rem;
+    min-height: 70svh;
+  }
+
+  h1 {
+    font-size: var(--text-display);
+  }
+
+  p {
+    color: var(--color-muted);
+    font-size: var(--text-lead);
+  }
+</style>

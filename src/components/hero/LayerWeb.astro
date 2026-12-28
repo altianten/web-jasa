@@ -1,0 +1,65 @@
+---
+/** Lapisan teratas: halaman website yang sudah jadi. */
+---
+
+<svg viewBox="0 0 480 312" aria-hidden="true">
+  <g class="ink">
+    <circle cx="30" cy="27" r="7"></circle>
+    <rect x="44" y="23" width="46" height="8" rx="4"></rect>
+  </g>
+  <g class="soft">
+    <rect x="270" y="24" width="34" height="6" rx="3"></rect>
+    <rect x="316" y="24" width="34" height="6" rx="3"></rect>
+    <rect x="362" y="24" width="34" height="6" rx="3"></rect>
+  </g>
+  <rect x="412" y="17" width="48" height="20" rx="6" fill="#f6a67a"></rect>
+
+  <g class="ink">
+    <rect x="22" y="76" width="168" height="17" rx="5"></rect>
+    <rect x="22" y="101" width="134" height="17" rx="5"></rect>
+  </g>
+  <g class="soft">
+    <rect x="22" y="136" width="156" height="7" rx="3.5"></rect>
+    <rect x="22" y="150" width="140" height="7" rx="3.5"></rect>
+  </g>
+  <rect x="22" y="174" width="78" height="26" rx="7" class="action"></rect>
+
+  <clipPath id="web-photo">
+    <rect x="214" y="58" width="246" height="156" rx="12"></rect>
+  </clipPath>
+  <g clip-path="url(#web-photo)">
+    <rect x="214" y="58" width="246" height="156" fill="#bfe3e0"></rect>
+    <circle cx="392" cy="104" r="22" fill="#f58b4c"></circle>
+    <path d="M196 206 290 84l34 44 18-16 84 94v20H196z" fill="#6fae97"></path>
+    <path d="M290 84l22 28-10 3-9-7-9 11-7-5-9 1z" fill="#f3f6f2"></path>
+    <path d="M200 196c50-34 96-22 140-6s80 4 130-16v52H200z" fill="#2f7a65"></path>
+    <path d="M200 214c60-20 130-14 180-4s60-4 90-12v30H200z" fill="#12463a"></path>
+  </g>
+
+  {[22, 172, 322].map((x) => (
+    <g transform={`translate(${x} 234)`}>
+      <rect width="138" height="58" rx="10" class="card" />
+      <circle cx="24" cy="29" r="11" fill="#f6a67a" />
+      <rect x="46" y="18" width="62" height="8" rx="4" class="ink" />
+      <rect x="46" y="33" width="76" height="6" rx="3" class="soft" />
+    </g>
+  ))}
+</svg>
+
+<style>
+  .ink {
+    fill: var(--color-ink);
+  }
+
+  .soft {
+    fill: color-mix(in srgb, var(--color-ink) 26%, var(--layer-web));
+  }
+
+  .card {
+    fill: color-mix(in srgb, var(--color-ink) 7%, var(--layer-web));
+  }
+
+  .action {
+    fill: #2f7a65;
+  }
+</style>

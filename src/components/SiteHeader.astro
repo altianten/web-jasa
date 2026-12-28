@@ -1,0 +1,293 @@
+---
+import BrandMark from "@/components/BrandMark.astro";
+import Button from "@/components/Button.astro";
+import ThemeToggle from "@/components/ThemeToggle.astro";
+import { siteConfig } from "@/config/site";
+import { getDictionary, getOtherLocale, locales, type Locale } from "@/i18n";
+import { localizedPath, pagePaths } from "@/lib/paths";
+
+interface Props {
+  locale: Locale;
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const text = getDictionary(locale);
+const homePath = localizedPath(locale);
+const otherLocale = getOtherLocale(locale);
+
+const pageLink = (page: "services" | "work" | "estimate" | "about") => ({
+  href: localizedPath(locale, pagePaths[page]),
+  label: text.nav[page],
+  isCurrent: path.startsWith(pagePaths[page]),
+});
+const navigationLinks = [
+  pageLink("services"),
+  pageLink("work"),
+  pageLink("estimate"),
+  pageLink("about"),
+];
+const contactHref = localizedPath(locale, pagePaths.contact);
+---
+
+<header class="header">
+  <div class="container inner">
+    <a class="brand" href={homePath} aria-label={text.a11y.home}>
+      <BrandMark />
+      {siteConfig.name}
+    </a>
+
+    <nav class="desktop-navigation" aria-label={text.a11y.mainNavigation}>
+      {navigationLinks.map(({ href, label, isCurrent }) => (
+        <a href={href} aria-current={isCurrent ? "page" : undefined}>
+          {label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="controls">
+      <a
+        class="language"
+        href={localizedPath(otherLocale, path)}
+        hreflang={otherLocale}
+        lang={otherLocale}
+        aria-label={text.a11y.switchLanguage}
+        data-language-link
+      >
+        {locales.map((code) => (
+          <span class:list={["language-code", { current: code === locale }]}>
+            {code.toUpperCase()}
+          </span>
+        ))}
+      </a>
+      <ThemeToggle locale={locale} />
+      <Button class="contact-button" href={contactHref}>
+        {text.nav.contact}
+      </Button>
+      <button
+        class="menu-button"
+        type="button"
+        popovertarget="mobile-menu"
+        aria-label={text.a11y.openMenu}
+      >
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="mobile-menu" id="mobile-menu" popover aria-label={text.a11y.mainNavigation}>
+    {navigationLinks.map(({ href, label, isCurrent }) => (
+      <a href={href} aria-current={isCurrent ? "page" : undefined}>
+        {label}
+      </a>
+    ))}
+    <Button href={contactHref}>{text.nav.contact}</Button>
+  </nav>
+</header>
+
+<script>
+  const mobileMenu = document.querySelector<HTMLElement>("#mobile-menu");
+
+  mobileMenu?.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) mobileMenu.hidePopover();
+  });
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--color-ground);
+    border-bottom: 1px solid transparent;
+  }
+
+  /* Garis bawah baru muncul setelah halaman digulir. */
+  @supports (animation-timeline: scroll()) {
+    .header {
+      animation: show-border linear both;
+      animation-timeline: scroll();
+      animation-range: 0 5rem;
+    }
+  }
+
+  @keyframes show-border {
+    to {
+      border-bottom-color: var(--color-line);
+    }
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    height: var(--header-height);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .desktop-navigation {
+    display: none;
+    gap: 0.25rem;
+  }
+
+  .desktop-navigation a {
+    padding: 0.6rem 0.85rem;
+    color: var(--color-muted);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--duration-fast);
+  }
+
+  .desktop-navigation a[aria-current],
+  .desktop-navigation a:hover {
+    color: var(--color-ink);
+  }
+
+  .desktop-navigation a[aria-current],
+  .mobile-menu a[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--color-highlight);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .language {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    font-size: var(--text-small);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .language-code {
+    padding-block: 0.15rem;
+    color: var(--color-muted);
+    border-bottom: 2px solid transparent;
+    transition: color var(--duration-fast);
+  }
+
+  .language-code.current {
+    color: var(--color-ink);
+    border-bottom-color: var(--color-highlight);
+  }
+
+  .language:hover .language-code {
+    color: var(--color-ink);
+  }
+
+  .controls :global(.contact-button) {
+    display: none;
+    min-height: 2.75rem;
+    margin-left: 0.5rem;
+    padding: 0.5rem 1.15rem;
+    font-size: 1rem;
+  }
+
+  .menu-button {
+    display: grid;
+    place-content: center;
+    gap: 7px;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .menu-button span {
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-ink);
+    transition: transform var(--duration-medium) var(--ease-out);
+  }
+
+  .header:has(.mobile-menu:popover-open) .menu-button span:first-child {
+    transform: translateY(4.5px) rotate(45deg);
+  }
+
+  .header:has(.mobile-menu:popover-open) .menu-button span:last-child {
+    transform: translateY(-4.5px) rotate(-45deg);
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: var(--header-height) 0 auto;
+    width: 100%;
+    max-width: none;
+    padding: 0.5rem var(--gutter) 2rem;
+    border: 0;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-ground);
+    color: var(--color-ink);
+    opacity: 0;
+    transform: translateY(-0.75rem);
+    transition:
+      opacity var(--duration-fast),
+      transform var(--duration-medium) var(--ease-out),
+      overlay var(--duration-medium) allow-discrete,
+      display var(--duration-medium) allow-discrete;
+  }
+
+  .mobile-menu:popover-open {
+    display: grid;
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .mobile-menu:popover-open {
+      opacity: 0;
+      transform: translateY(-0.75rem);
+    }
+  }
+
+  .mobile-menu > a:not(:global(.button)) {
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-menu :global(.button) {
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .desktop-navigation {
+      display: flex;
+    }
+
+    .controls :global(.contact-button) {
+      display: inline-flex;
+    }
+
+    .menu-button {
+      display: none;
+    }
+  }
+</style>

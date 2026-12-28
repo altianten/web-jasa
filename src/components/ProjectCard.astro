@@ -1,0 +1,197 @@
+---
+import ProjectCover from "@/components/ProjectCover.astro";
+import type { Project } from "@/content/projects";
+import { getDictionary, type Locale } from "@/i18n";
+import { projectPath } from "@/lib/paths";
+
+interface Props {
+  project: Project;
+  locale: Locale;
+  /**
+   * card: ringkas di dalam grid, wide: teks di samping sampul,
+   * tall: sampul mengisi tinggi yang tersedia, compact: tanpa ringkasan.
+   */
+  layout?: "card" | "wide" | "tall" | "compact";
+  headingLevel?: "h2" | "h3";
+}
+
+const { project, locale, layout = "card", headingLevel: Heading = "h2" } = Astro.props;
+const text = getDictionary(locale).work;
+const isLarge = layout === "wide" || layout === "tall";
+const coverSizes = isLarge
+  ? "(min-width: 60rem) 64rem, 92vw"
+  : "(min-width: 60rem) 38rem, (min-width: 40rem) 46vw, 92vw";
+---
+
+<article class:list={["project", layout]} data-project-card>
+  <ProjectCover project={project} locale={locale} sizes={coverSizes} hasMat />
+  <div class="copy">
+    <Heading class="title">
+      <a href={projectPath(locale, project.slug)}>{project.title[locale]}</a>
+    </Heading>
+    {layout !== "compact" && <p class="summary">{project.summary[locale]}</p>}
+    <p class="meta">
+      <strong>{project.highlight[locale]}</strong>
+      <span>{project.category[locale]}</span>
+    </p>
+    {layout === "wide" && (
+      <span class="cue" aria-hidden="true">
+        {text.openProject}
+      </span>
+    )}
+  </div>
+</article>
+
+<script>
+  /* Hanya sampul yang diklik yang diberi nama, supaya hanya itu yang bergeser ke halaman proyek. */
+  document.querySelectorAll<HTMLElement>("[data-project-card]").forEach((card) => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll<HTMLElement>(".project-cover").forEach((cover) => {
+        cover.style.viewTransitionName = card.contains(cover) ? "project-cover" : "";
+      });
+    });
+  });
+</script>
+
+<style>
+  .project {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+  }
+
+  .project :global(img),
+  .project :global(svg) {
+    transition: transform 700ms var(--ease-out);
+  }
+
+  .project:hover :global(img) {
+    transform: translateY(-2.5%);
+  }
+
+  .project:hover :global(svg) {
+    transform: scale(1.025);
+  }
+
+  .copy {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+  }
+
+  .title {
+    font-size: var(--text-title);
+    line-height: 1.2;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  /* Seluruh kartu bisa diklik, tapi pembaca layar cukup membaca satu tautan. */
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  a:focus-visible {
+    outline: none;
+  }
+
+  .project:has(a:focus-visible) {
+    outline: 2px solid var(--color-highlight);
+    outline-offset: 8px;
+    border-radius: var(--radius-medium);
+  }
+
+  .project:hover a,
+  .cue {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-highlight);
+  }
+
+  .summary {
+    max-width: 36rem;
+    color: var(--color-muted);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1rem;
+    font-size: 1rem;
+  }
+
+  .meta strong {
+    font-weight: 620;
+  }
+
+  .meta span {
+    color: var(--color-muted);
+  }
+
+  .cue {
+    margin-top: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* Di HP cukup judul dan hasilnya. Ringkasan ada di halaman proyek. */
+  @media (max-width: 39.99rem) {
+    .card .summary {
+      display: none;
+    }
+  }
+
+  /* Kartu yang bersebelahan berbagi baris: judul, ringkasan, dan hasilnya selalu sejajar. */
+  @media (min-width: 40rem) {
+    .card {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0.6rem;
+    }
+
+    .card .copy {
+      display: contents;
+    }
+
+    .card .title {
+      margin-top: 0.65rem;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .tall {
+      grid-template-rows: 1fr auto;
+    }
+
+    .tall :global(.project-cover) {
+      aspect-ratio: auto;
+    }
+
+    /* Screenshot diperbesar dari pojok kiri atas supaya isinya terbaca. */
+    .tall :global(.project-cover img) {
+      position: absolute;
+      top: 12%;
+      left: 9%;
+      width: 91%;
+      max-width: none;
+      height: 88%;
+      object-position: left top;
+      border-radius: 0.625rem 0 0;
+    }
+
+    .wide {
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(2rem, 4vw, 3.5rem);
+    }
+
+    .wide .title {
+      font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+    }
+  }
+</style>

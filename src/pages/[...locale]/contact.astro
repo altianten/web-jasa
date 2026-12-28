@@ -1,0 +1,19 @@
+---
+import Contact from "@/components/sections/Contact.astro";
+import { getDictionary, localeRoutes, type Locale } from "@/i18n";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { pagePaths } from "@/lib/paths";
+
+export const getStaticPaths = () => localeRoutes;
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { title, description } = getDictionary(locale).meta.pages.contact;
+---
+
+<BaseLayout locale={locale} title={title} description={description} path={pagePaths.contact}>
+  <Contact locale={locale} />
+</BaseLayout>

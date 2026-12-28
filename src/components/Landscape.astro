@@ -1,0 +1,151 @@
+---
+/**
+ * Pemandangan penutup halaman, versi besar dari jendela di tombol tema: gunung, bukit
+ * bermotif tenun, dan nama yang separuh terbenam. Ganti tema menukar matahari dan bulan.
+ */
+import WeavePatterns from "@/components/WeavePatterns.astro";
+import { siteConfig } from "@/config/site";
+
+const stars = [
+  { x: 6, y: 22, size: 3 },
+  { x: 17, y: 9, size: 2 },
+  { x: 29, y: 30, size: 2 },
+  { x: 41, y: 12, size: 3 },
+  { x: 54, y: 26, size: 2 },
+  { x: 63, y: 8, size: 2 },
+  { x: 88, y: 14, size: 3 },
+  { x: 95, y: 34, size: 2 },
+];
+---
+
+<div class="landscape" aria-hidden="true">
+  <div class="stars">
+    {stars.map(({ x, y, size }) => (
+      <span style={`left: ${x}%; top: ${y}%; width: ${size}px; height: ${size}px`} />
+    ))}
+  </div>
+  <div class="sun"></div>
+  <svg class="moon" viewBox="0 0 100 100">
+    <path d="M42 6a45 45 0 1 0 52 58A40 40 0 0 1 42 6z"></path>
+  </svg>
+
+  <svg class="mountain" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice">
+    <path d="M360 300 640 152l70-26 96-74 34 16 26-10 52 48 74 30 92 66 150 40 206 58z"></path>
+  </svg>
+
+  <p class="wordmark">{siteConfig.name}</p>
+
+  <svg class="hills" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
+    <WeavePatterns prefix="ground" />
+    <path
+      d="M0 104C150 36 300 22 470 62s300 44 470-6 330-34 500 34v130H0z"
+      fill="url(#ground-leaf)"
+    ></path>
+    <path
+      d="M0 150c190-70 380-52 570-8s390 32 560-20 240-20 310 6v92H0z"
+      fill="url(#ground-clay)"
+    ></path>
+    <path class="front" d="M0 194c240-54 460-36 720-8s500 2 720-40v78H0z"></path>
+    <g transform="translate(1010 128)">
+      <path class="wall" d="M8 22h44v30H8z"></path>
+      <path class="roof" d="M0 24 30 0l30 24z"></path>
+      <path class="window" d="M24 32h12v12H24z"></path>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .landscape {
+    /* Bukit mengikuti lebar layar, langit di atasnya punya batas. */
+    --hills: max(9rem, 15.3vw);
+    --travel: calc(var(--hills) + clamp(12rem, 20vw, 22rem));
+    position: relative;
+    height: calc(var(--hills) + clamp(8.5rem, 17vw, 19rem));
+    overflow: hidden;
+    background: var(--scene-sky);
+  }
+
+  .landscape > * {
+    position: absolute;
+  }
+
+  .stars {
+    inset: 0;
+    opacity: var(--scene-night);
+    transition: opacity 900ms;
+  }
+
+  .stars span {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--scene-moon);
+  }
+
+  .sun,
+  .moon {
+    top: 6%;
+    right: max(var(--gutter), 12%);
+    width: clamp(5rem, 11vw, 10rem);
+    aspect-ratio: 1;
+    transition: transform 1100ms var(--ease-in-out);
+  }
+
+  .sun {
+    border-radius: 50%;
+    background: var(--color-apricot);
+    transform: translateY(calc(var(--scene-night) * var(--travel)));
+  }
+
+  .moon {
+    width: clamp(4rem, 8vw, 7.5rem);
+    fill: var(--scene-moon);
+    transform: translateY(calc((1 - var(--scene-night)) * var(--travel)));
+  }
+
+  .mountain,
+  .hills {
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+  }
+
+  .mountain {
+    height: 80%;
+    fill: var(--scene-mountain);
+  }
+
+  .hills {
+    bottom: -1px;
+    height: var(--hills);
+  }
+
+  .wordmark {
+    bottom: calc(var(--hills) * 0.62);
+    left: max(var(--gutter), calc((100% - var(--content-width)) / 2));
+    margin-left: -0.05em;
+    color: var(--scene-wordmark);
+    font-size: clamp(11rem, 29vw, 27rem);
+    font-stretch: 118%;
+    font-weight: 760;
+    line-height: 0.72;
+    letter-spacing: -0.055em;
+    user-select: none;
+  }
+
+  .front {
+    fill: var(--color-field);
+  }
+
+  .wall {
+    fill: var(--scene-wall);
+  }
+
+  .roof {
+    fill: var(--scene-roof);
+  }
+
+  .window {
+    fill: var(--scene-window);
+  }
+</style>

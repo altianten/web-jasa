@@ -1,0 +1,67 @@
+---
+import SectionHeading from "@/components/SectionHeading.astro";
+import { testimonials } from "@/content/testimonials";
+import { getDictionary, type Locale } from "@/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getDictionary(locale).testimonials;
+---
+
+{testimonials.length > 0 && (
+  <section class="section" id="testimonials" aria-labelledby="testimonials-title">
+    <div class="container">
+      <SectionHeading id="testimonials-title" title={text.title} />
+      <ul>
+        {testimonials.map(({ quote, name, role }) => (
+          <li>
+            <figure>
+              <blockquote>{quote[locale]}</blockquote>
+              <figcaption>
+                <strong>{name}</strong>
+                <span>{role[locale]}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+  }
+
+  figure {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    height: 100%;
+    padding-top: 1.5rem;
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  blockquote {
+    max-width: 42rem;
+    font-size: var(--text-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  figcaption {
+    display: grid;
+    margin-top: auto;
+  }
+
+  figcaption span {
+    color: var(--color-muted);
+    font-size: 1rem;
+  }
+</style>

@@ -1,0 +1,126 @@
+---
+/**
+ * Jendela kecil dengan kerai. Tiap bilah punya dua sisi: potongan pemandangan siang
+ * di depan dan malam di belakang. Ganti tema membalik bilahnya satu per satu.
+ */
+import { getDictionary, type Locale } from "@/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const WINDOW_WIDTH = 60;
+const SLAT_HEIGHT = 8;
+const slats = [0, 1, 2, 3];
+
+const text = getDictionary(Astro.props.locale);
+const sliceViewBox = (index: number) => `0 ${index * SLAT_HEIGHT} ${WINDOW_WIDTH} ${SLAT_HEIGHT}`;
+---
+
+<button class="toggle" type="button" data-theme-toggle>
+  <svg class="scenes" aria-hidden="true">
+    <symbol id="scene-day" overflow="visible">
+      <rect width="60" height="32" fill="#bfe3e0"></rect>
+      <circle cx="42" cy="12" r="6.5" fill="#f58b4c"></circle>
+      <path
+        d="M8 10.5h11a2.5 2.5 0 0 0 0-5 4 4 0 0 0-7.5-.5A2.8 2.8 0 0 0 8 10.500z"
+        fill="#fff"
+      ></path>
+      <path d="M0 23c10-8 19-7 29-1s20 4 31-3v13H0z" fill="#4f9a80"></path>
+      <path d="M0 28c14-6 26-3 36-1s17 0 24-3v8H0z" fill="#12463a"></path>
+    </symbol>
+    <symbol id="scene-night" overflow="visible">
+      <rect width="60" height="32" fill="#173c4a"></rect>
+      <path d="M19 5.500a6.5 6.5 0 1 0 6.5 9.300A6 6 0 0 1 19 5.500z" fill="#ffe2c4"></path>
+      <g fill="#ffe2c4">
+        <circle cx="34" cy="7" r="0.9"></circle>
+        <circle cx="43" cy="12" r="0.7"></circle>
+        <circle cx="51" cy="6" r="1"></circle>
+        <circle cx="8" cy="9" r="0.7"></circle>
+      </g>
+      <path d="M0 23c10-8 19-7 29-1s20 4 31-3v13H0z" fill="#1d5a50"></path>
+      <path d="M0 28c14-6 26-3 36-1s17 0 24-3v8H0z" fill="#0a221d"></path>
+      <rect x="45" y="22.5" width="3" height="3" rx="0.5" fill="#f6a67a"></rect>
+    </symbol>
+  </svg>
+
+  <span class="window" aria-hidden="true">
+    {slats.map((index) => (
+      <span class="slat" style={`--index: ${index}`}>
+        <svg class="face" viewBox={sliceViewBox(index)}>
+          <use href="#scene-day" width="60" height="32" />
+        </svg>
+        <svg class="face night" viewBox={sliceViewBox(index)}>
+          <use href="#scene-night" width="60" height="32" />
+        </svg>
+      </span>
+    ))}
+  </span>
+
+  <span class="visually-hidden to-dark">{text.a11y.toDark}</span>
+  <span class="visually-hidden to-light">{text.a11y.toLight}</span>
+</button>
+
+<style>
+  .toggle {
+    display: grid;
+    place-items: center;
+    width: 4.25rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    view-transition-name: theme-toggle;
+  }
+
+  .scenes {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .window {
+    display: grid;
+    width: 60px;
+    height: 32px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #0a221d;
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-ink) 28%, transparent);
+    transition: box-shadow var(--duration-fast);
+  }
+
+  .toggle:hover .window {
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
+
+  .slat {
+    position: relative;
+    height: 8px;
+    transform: perspective(120px) rotateX(0deg);
+    transform-style: preserve-3d;
+    transition: transform 560ms cubic-bezier(0.5, 0, 0.2, 1);
+    transition-delay: calc(var(--index) * 70ms);
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    width: 60px;
+    height: 8px;
+    backface-visibility: hidden;
+  }
+
+  .night {
+    transform: rotateX(180deg);
+  }
+
+  :global([data-theme="dark"]) .slat {
+    transform: perspective(120px) rotateX(180deg);
+  }
+
+  :global([data-theme="light"]) .to-light,
+  :global([data-theme="dark"]) .to-dark {
+    display: none;
+  }
+</style>

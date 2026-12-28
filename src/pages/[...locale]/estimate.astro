@@ -1,0 +1,21 @@
+---
+import Estimator from "@/components/sections/Estimator.astro";
+import Faqs from "@/components/sections/Faqs.astro";
+import { getDictionary, localeRoutes, type Locale } from "@/i18n";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { pagePaths } from "@/lib/paths";
+
+export const getStaticPaths = () => localeRoutes;
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { title, description } = getDictionary(locale).meta.pages.estimate;
+---
+
+<BaseLayout locale={locale} title={title} description={description} path={pagePaths.estimate}>
+  <Estimator locale={locale} />
+  <Faqs locale={locale} />
+</BaseLayout>

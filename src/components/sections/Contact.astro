@@ -1,0 +1,239 @@
+---
+import Button from "@/components/Button.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import { siteConfig } from "@/config/site";
+import { serviceGroups } from "@/content/services";
+import { fillTemplate, getDictionary, type Locale } from "@/i18n";
+import { emailLink, whatsappLink } from "@/lib/contact-links";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getDictionary(locale).contact;
+const { workingHours } = siteConfig;
+const hours = fillTemplate(text.hours, {
+  start: String(workingHours.start).padStart(2, "0"),
+  end: String(workingHours.end),
+  zone: workingHours.timeZoneLabel,
+});
+---
+
+<section class="section field" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <SectionHeading isPageTitle id="contact-title" title={text.title} intro={text.intro} />
+    <div class="columns">
+      <form data-contact-form>
+        <label>
+          {text.name}
+          <input name="name" type="text" autocomplete="name" placeholder={text.namePlaceholder} />
+        </label>
+        <label>
+          {text.need}
+          <select name="need">
+            <option value="">{text.needUnsure}</option>
+            {serviceGroups.map((group) => (
+              <optgroup label={group.name[locale]}>
+                {group.services.map((service) => (
+                  <option>{service.name[locale]}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <label class="wide">
+          {text.details}
+          <textarea name="details" rows="4" placeholder={text.detailsPlaceholder}></textarea>
+        </label>
+        <div class="wide actions">
+          <Button
+            href={whatsappLink(text.messageGreeting)}
+            target="_blank"
+            rel="noopener"
+            data-contact-whatsapp
+          >
+            {text.sendWhatsapp}
+          </Button>
+          <Button
+            href={emailLink(text.emailSubject, text.messageGreeting)}
+            variant="secondary"
+            data-contact-email
+          >
+            {text.sendEmail}
+          </Button>
+        </div>
+        <p class="wide hint">{text.hint}</p>
+      </form>
+
+      <address>
+        <p>{text.direct}</p>
+        <a class="email" href={`mailto:${siteConfig.email}`}>
+          {siteConfig.email}
+        </a>
+        <ul>
+          <li>
+            <a href={siteConfig.linkedinUrl} target="_blank" rel="noopener">
+              LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href={siteConfig.githubUrl} target="_blank" rel="noopener">
+              GitHub
+            </a>
+          </li>
+        </ul>
+        <p class="hint">
+          {hours}
+          <br />
+          <span data-availability></span>
+        </p>
+      </address>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initContactForm } from "@/scripts/contact";
+  import { initAvailability } from "@/scripts/local-time";
+
+  const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+  const availability = document.querySelector<HTMLElement>("[data-availability]");
+  if (form) initContactForm(form);
+  if (availability) initAvailability(availability);
+</script>
+
+<style>
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5rem clamp(2rem, 5vw, 4.5rem);
+  }
+
+  form {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  label {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-small);
+    background-color: var(--color-field-raised);
+    font-weight: 400;
+    transition: border-color var(--duration-fast);
+  }
+
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--color-line);
+  }
+
+  :is(input, select, textarea):focus {
+    border-color: var(--color-apricot);
+    outline: none;
+  }
+
+  /* Isian otomatis browser tetap memakai warna formulir ini. */
+  :is(input, select, textarea):autofill {
+    box-shadow: inset 0 0 0 10rem var(--color-field-raised);
+    -webkit-text-fill-color: var(--color-ink);
+  }
+
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  select {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%23b4cdc2' stroke-width='2'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-repeat: no-repeat;
+    background-size: 0.8rem;
+  }
+
+  option,
+  optgroup {
+    background: var(--color-field-raised);
+  }
+
+  textarea {
+    resize: vertical;
+    field-sizing: content;
+    min-height: 8rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hint {
+    color: var(--color-muted);
+    font-size: 1rem;
+  }
+
+  address {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    font-style: normal;
+  }
+
+  .email {
+    justify-self: start;
+    font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem);
+    font-stretch: 108%;
+    font-weight: 620;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+
+  address a {
+    text-decoration-color: var(--color-apricot);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  address li a {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+
+  address ul {
+    display: flex;
+    gap: 1.5rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 40rem) {
+    form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .columns {
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    }
+  }
+</style>

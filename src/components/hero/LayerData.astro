@@ -1,0 +1,30 @@
+---
+/** Lapisan dasar: titik data. Ukuran titik mengikuti kurva supaya terbaca sebagai pola. */
+const COLUMN_COUNT = 22;
+const ROW_COUNT = 14;
+const SPACING = 20.5;
+
+const dots = Array.from({ length: COLUMN_COUNT * ROW_COUNT }, (_, index) => {
+  const column = index % COLUMN_COUNT;
+  const row = Math.floor(index / COLUMN_COUNT);
+  const wave = Math.sin(column * 0.45) * 2.5 + column * 0.32;
+  const isFilled = ROW_COUNT - row < 3.5 + wave;
+  return {
+    x: 24 + column * SPACING,
+    y: 23 + row * SPACING,
+    radius: isFilled ? 6.5 : 2.5,
+  };
+});
+---
+
+<svg viewBox="0 0 480 312" aria-hidden="true">
+  {dots.map(({ x, y, radius }) => (
+    <circle cx={x.toFixed(1)} cy={y} r={radius} />
+  ))}
+</svg>
+
+<style>
+  circle {
+    fill: #5a2609;
+  }
+</style>

@@ -1,0 +1,187 @@
+---
+import { processSteps } from "@/content/process";
+import { getDictionary, type Locale } from "@/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getDictionary(locale).process;
+
+/** Ketinggian tiap penanda di sepanjang rute, dalam rem. Garis SVG di bawah mengikutinya. */
+const pinOffsets = [3.5, 1, 2.75, 0.25, 1.75];
+const REM = 16;
+const PIN_TIP = 60;
+const routePoints = pinOffsets.map((offset, index) => ({
+  x: index * 200 + 22,
+  y: offset * REM + PIN_TIP,
+}));
+const route = routePoints.reduce((path, { x, y }, index) => {
+  if (index === 0) return `M${x} ${y}`;
+  const previous = routePoints[index - 1];
+  return `${path}C${previous.x + 100} ${previous.y} ${x - 100} ${y} ${x} ${y}`;
+}, "");
+---
+
+<section class="section field" id="process" aria-labelledby="process-title">
+  <div class="container">
+    <h2 id="process-title">{text.title}</h2>
+    <p class="intro">{text.intro}</p>
+    <div class="journey">
+      <svg class="route" viewBox="0 0 1000 132" preserveAspectRatio="none" aria-hidden="true">
+        <path d={route}></path>
+      </svg>
+      <ol>
+        {processSteps.map((step, index) => (
+          <li style={`--offset: ${pinOffsets[index]}rem`}>
+            <svg class="pin" viewBox="0 0 44 60" aria-hidden="true">
+              <path d="M22 60C8 40 0 32 0 21a22 22 0 0 1 44 0c0 11-8 19-22 39z" />
+              <text x="22" y="29">
+                {index + 1}
+              </text>
+            </svg>
+            <div class="step">
+              <h3>{step.title[locale]}</h3>
+              <p class="duration">{step.duration[locale]}</p>
+              <p>{step.description[locale]}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  h2 {
+    max-width: 14em;
+    font-size: var(--text-heading);
+  }
+
+  .intro {
+    margin-block: 1rem clamp(2.5rem, 5vw, 3.5rem);
+    color: var(--color-muted);
+    font-size: var(--text-lead);
+  }
+
+  .journey {
+    position: relative;
+  }
+
+  .route {
+    display: none;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-bottom: 2.25rem;
+  }
+
+  li:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Rute titik-titik dari satu penanda ke penanda berikutnya. */
+  li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 4.4rem;
+    bottom: 0.4rem;
+    left: 1.25rem;
+    border-left: 4px dotted var(--color-on-field-muted);
+  }
+
+  .pin {
+    width: 2.75rem;
+    fill: var(--color-on-field);
+  }
+
+  .pin text {
+    fill: var(--color-field);
+    font-size: 19px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  li:last-child .pin {
+    fill: var(--color-apricot);
+  }
+
+  .step {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding-top: 0.6rem;
+  }
+
+  h3 {
+    font-size: var(--text-title);
+    line-height: 1.2;
+  }
+
+  .duration {
+    font-weight: 600;
+  }
+
+  .step p:not(.duration) {
+    max-width: 34rem;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 72rem) {
+    ol {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .route {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 8.25rem;
+      overflow: visible;
+      fill: none;
+      stroke: var(--color-on-field-muted);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 0 12;
+    }
+
+    .route path {
+      vector-effect: non-scaling-stroke;
+    }
+
+    li {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 8.25rem 1fr;
+      gap: 0;
+      padding: 0 1.5rem 0 0;
+    }
+
+    li:not(:last-child)::before {
+      display: none;
+    }
+
+    .pin {
+      margin-top: var(--offset);
+    }
+
+    .step {
+      padding-top: 0;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+    }
+
+    p:not(.intro) {
+      font-size: 1rem;
+    }
+  }
+</style>

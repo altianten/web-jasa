@@ -1,0 +1,74 @@
+---
+import Button from "@/components/Button.astro";
+import { getDictionary, type Locale } from "@/i18n";
+import { localizedPath, pagePaths } from "@/lib/paths";
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  action?: string;
+}
+
+const { locale } = Astro.props;
+const { closingCall: text, nav, hero } = getDictionary(locale);
+const { title = text.title, action = nav.contact } = Astro.props;
+---
+
+{/* Warnanya sama dengan langit di footer, jadi ajakan ini menyatu dengan pemandangannya. */}
+<section id="closing-call" aria-labelledby="closing-call-title">
+  <div class="container">
+    <h2 id="closing-call-title">{title}</h2>
+    <div class="offer">
+      <p>{text.text}</p>
+      <div class="actions">
+        <Button href={localizedPath(locale, pagePaths.contact)}>{action}</Button>
+        <Button href={localizedPath(locale, pagePaths.estimate)} variant="secondary">
+          {hero.primaryAction}
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: clamp(4rem, 7vw, 6.5rem) clamp(1.5rem, 3vw, 2.5rem);
+    background: var(--scene-sky);
+  }
+
+  .container {
+    display: grid;
+    gap: 1.75rem clamp(2rem, 5vw, 4.5rem);
+  }
+
+  h2 {
+    max-width: 15em;
+    font-size: var(--text-display);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  .offer {
+    display: grid;
+    align-content: end;
+    gap: 1.5rem;
+  }
+
+  p {
+    color: var(--scene-muted);
+    font-size: var(--text-lead);
+    line-height: 1.5;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 64rem) {
+    .container {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+  }
+</style>

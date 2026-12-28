@@ -1,0 +1,50 @@
+---
+/**
+ * Motif kain tenun untuk mengisi bidang SVG, dipakai lewat fill="url(#{prefix}-leaf)".
+ * Warnanya bisa diganti dari luar dengan variabel --weave-*.
+ */
+interface Props {
+  /** Awalan id, supaya tidak bentrok saat dipakai dua gambar di satu halaman. */
+  prefix: string;
+}
+
+const { prefix } = Astro.props;
+---
+
+<defs>
+  <pattern id={`${prefix}-leaf`} width="64" height="24" patternUnits="userSpaceOnUse">
+    <rect class="leaf" width="64" height="24"></rect>
+    <path class="leaf-thread" d="M0 0h10v24H0zM18 0h4v24h-4zM40 0h4v24h-4z"></path>
+    <path d="M0 11h64v2H0z" fill="#12463a" opacity=".25"></path>
+  </pattern>
+  <pattern id={`${prefix}-clay`} width="72" height="24" patternUnits="userSpaceOnUse">
+    <rect class="clay" width="72" height="24"></rect>
+    <path class="clay-thread" d="M0 0h16v24H0zM28 0h5v24h-5z"></path>
+    <path d="M50 0h6v24h-6z" fill="#7a3413"></path>
+    <path d="M0 11h72v2H0z" fill="#7a3413" opacity=".3"></path>
+  </pattern>
+  <pattern id={`${prefix}-pine`} width="56" height="24" patternUnits="userSpaceOnUse">
+    <rect width="56" height="24" fill="#12463a"></rect>
+    <path d="M0 0h6v24H0zM30 0h3v24h-3z" fill="#2f7a65"></path>
+    <path d="M44 0h3v24h-3z" fill="#f6a67a"></path>
+    <path d="M0 11h56v2H0z" fill="#06201a" opacity=".4"></path>
+  </pattern>
+</defs>
+
+<style>
+  .leaf {
+    fill: var(--weave-leaf, #4f9a80);
+  }
+
+  .leaf-thread {
+    fill: var(--weave-leaf-thread, #8cc4ae);
+  }
+
+  .clay {
+    fill: var(--weave-clay, #d9763f);
+  }
+
+  .clay-thread {
+    fill: var(--weave-clay-thread, #f6a67a);
+  }
+</style>

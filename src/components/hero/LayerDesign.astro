@@ -1,0 +1,58 @@
+---
+/** Lapisan desain: kerangka halaman dengan garis bantu dan kotak seleksi. */
+const columns = [22, 97, 172, 247, 322, 397];
+---
+
+<svg viewBox="0 0 480 312" aria-hidden="true">
+  {columns.map((x) => (
+    <rect class="column" x={x} width="63" height="312" />
+  ))}
+  <g class="frame">
+    <rect x="22" y="16" width="438" height="24" rx="6"></rect>
+    <rect x="22" y="76" width="168" height="42" rx="6"></rect>
+    <rect x="22" y="136" width="156" height="22" rx="5"></rect>
+    <rect x="22" y="174" width="78" height="26" rx="6"></rect>
+    <rect x="214" y="58" width="246" height="156" rx="10"></rect>
+    <path d="m214 58 246 156M460 58 214 214"></path>
+    <rect x="22" y="234" width="138" height="58" rx="10"></rect>
+    <rect x="172" y="234" width="138" height="58" rx="10"></rect>
+    <rect x="322" y="234" width="138" height="58" rx="10"></rect>
+  </g>
+  <g class="selection">
+    <rect x="214" y="58" width="246" height="156"></rect>
+    {[
+      [214, 58],
+      [460, 58],
+      [214, 214],
+      [460, 214],
+    ].map(([x, y]) => (
+      <rect class="handle" x={x - 5} y={y - 5} width="10" height="10" />
+    ))}
+  </g>
+</svg>
+
+<style>
+  .column {
+    fill: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  }
+
+  .frame {
+    fill: none;
+    stroke: color-mix(in srgb, var(--color-ink) 62%, transparent);
+    stroke-width: 2;
+  }
+
+  .selection {
+    fill: none;
+    stroke: #d9622a;
+    stroke-width: 3;
+  }
+
+  .handle {
+    fill: #ffffff;
+  }
+
+  :global([data-theme="dark"]) .selection {
+    stroke: var(--color-apricot);
+  }
+</style>

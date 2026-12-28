@@ -1,0 +1,78 @@
+---
+import Button from "@/components/Button.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import { projects } from "@/content/projects";
+import { getDictionary, type Locale } from "@/i18n";
+import { localizedPath, pagePaths } from "@/lib/paths";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getDictionary(locale).featuredWork;
+const [mainProject, ...sideProjects] = projects.slice(0, 3);
+---
+
+<section class="section" id="featured-work" aria-labelledby="featured-work-title">
+  <div class="container">
+    <header>
+      <h2 id="featured-work-title">{text.title}</h2>
+      <Button href={localizedPath(locale, pagePaths.work)} variant="secondary">
+        {text.action}
+      </Button>
+    </header>
+    <div class="grid">
+      <ProjectCard project={mainProject} locale={locale} layout="tall" headingLevel="h3" />
+      {sideProjects.map((project) => (
+        <ProjectCard project={project} locale={locale} layout="compact" headingLevel="h3" />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .section {
+    background: var(--color-sunken);
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  h2 {
+    font-size: var(--text-heading);
+  }
+
+  .grid {
+    display: grid;
+    gap: 2.5rem clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  /* Tablet: proyek utama selebar halaman, dua lainnya berdampingan di bawahnya. */
+  @media (min-width: 40rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid > :global(:first-child) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Desktop: proyek utama setinggi dua proyek di sampingnya. */
+  @media (min-width: 60rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    }
+
+    .grid > :global(:first-child) {
+      grid-area: 1 / 1 / span 2;
+    }
+  }
+</style>

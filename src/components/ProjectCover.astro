@@ -1,0 +1,91 @@
+---
+import { Image } from "astro:assets";
+import DocumentAgent from "@/components/covers/DocumentAgent.astro";
+import WovenMap from "@/components/covers/WovenMap.astro";
+import type { Project } from "@/content/projects";
+import { fillTemplate, getDictionary, type Locale } from "@/i18n";
+
+interface Props {
+  project: Project;
+  locale: Locale;
+  /** Nilai atribut `sizes` supaya browser memilih resolusi yang pas. */
+  sizes: string;
+  isPriority?: boolean;
+  /** Kartu memakai alas berwarna. Halaman proyek menampilkan screenshot utuh. */
+  hasMat?: boolean;
+}
+
+const { project, locale, sizes, isPriority = false, hasMat = false } = Astro.props;
+const { cover } = project;
+const mat = hasMat && cover.type === "screenshot" ? cover.mat : undefined;
+const text = getDictionary(locale).work;
+const alt = fillTemplate(cover.type === "screenshot" ? text.screenshotAlt : text.illustrationAlt, {
+  title: project.title[locale],
+});
+---
+
+<div class:list={["project-cover", { "with-mat": mat }]} style={mat && `--mat: var(--mat-${mat})`}>
+  {cover.type === "screenshot" ? (
+    <Image
+      src={cover.image}
+      alt={alt}
+      widths={[480, 800, 1200, 1600]}
+      sizes={sizes}
+      loading={isPriority ? "eager" : "lazy"}
+      quality={86}
+    />
+  ) : (
+    <div class="illustration" role="img" aria-label={alt}>
+      {cover.name === "woven-map" ? <WovenMap /> : <DocumentAgent />}
+    </div>
+  )}
+</div>
+
+<style>
+  .project-cover {
+    position: relative;
+    aspect-ratio: 1600 / 917;
+    overflow: hidden;
+    border-radius: var(--radius-medium);
+    background: var(--color-sunken);
+  }
+
+  .project-cover :global(img),
+  .project-cover :global(svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* Garis tipis supaya screenshot gelap tetap punya tepi di mode gelap. */
+  .project-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Screenshot berdiri di atas alas dan terpotong di tepi bawah. */
+  .with-mat {
+    padding: 10% 7.5% 0;
+    background: var(--mat);
+  }
+
+  .with-mat :global(img) {
+    height: auto;
+    border-radius: 0.625rem 0.625rem 0 0;
+    box-shadow: var(--shadow-sheet);
+  }
+
+  .illustration {
+    height: 100%;
+  }
+
+  /* Saat tema berganti, sampul harus ikut tersapu bersama halaman. */
+  :global([data-theme-changing]) .project-cover {
+    view-transition-name: none !important;
+  }
+</style>

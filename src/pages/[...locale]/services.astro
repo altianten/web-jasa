@@ -1,0 +1,21 @@
+---
+import ClosingCall from "@/components/sections/ClosingCall.astro";
+import Services from "@/components/sections/Services.astro";
+import { getDictionary, localeRoutes, type Locale } from "@/i18n";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { pagePaths } from "@/lib/paths";
+
+export const getStaticPaths = () => localeRoutes;
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { title, description } = getDictionary(locale).meta.pages.services;
+---
+
+<BaseLayout locale={locale} title={title} description={description} path={pagePaths.services}>
+  <Services locale={locale} />
+  <ClosingCall locale={locale} />
+</BaseLayout>

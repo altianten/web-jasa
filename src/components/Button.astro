@@ -1,0 +1,60 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+  variant?: "primary" | "secondary";
+}
+
+const { variant = "primary", class: className, ...attributes } = Astro.props;
+---
+
+<a class:list={["button", variant, className]} {...attributes}>
+  <slot />
+</a>
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.125rem;
+    padding: 0.7rem 1.5rem;
+    border-radius: var(--radius-small);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast),
+      border-color var(--duration-fast),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  @media (max-width: 30rem) {
+    .button {
+      padding-inline: 0.9rem;
+      font-size: 1rem;
+    }
+  }
+
+  .button:active {
+    transform: scale(0.98);
+  }
+
+  .primary {
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+
+  .primary:hover {
+    background: var(--color-action-hover);
+  }
+
+  .secondary {
+    border: 1.5px solid color-mix(in srgb, var(--color-ink) 32%, transparent);
+  }
+
+  .secondary:hover {
+    border-color: var(--color-ink);
+  }
+</style>

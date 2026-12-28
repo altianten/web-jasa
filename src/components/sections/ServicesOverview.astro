@@ -1,0 +1,142 @@
+---
+import Button from "@/components/Button.astro";
+import ServiceTile from "@/components/ServiceTile.astro";
+import { serviceGroups, type ServiceGroup } from "@/content/services";
+import { fillTemplate, getDictionary, type Locale } from "@/i18n";
+import { formatPrice } from "@/lib/currency";
+import { localizedPath, pagePaths } from "@/lib/paths";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getDictionary(locale).servicesOverview;
+const servicesPath = localizedPath(locale, pagePaths.services);
+
+const formatStartingPrice = ({ services }: ServiceGroup): string => {
+  const prices = services.flatMap(({ sizes }) => sizes.map(({ price }) => price.min));
+  return fillTemplate(text.startingPrice, { price: formatPrice(Math.min(...prices), locale) });
+};
+---
+
+<section class="section" id="services-overview" aria-labelledby="services-overview-title">
+  <div class="container columns">
+    <div class="heading">
+      <h2 id="services-overview-title">{text.title}</h2>
+      <p>{text.intro}</p>
+      <Button href={servicesPath} variant="secondary">
+        {text.action}
+      </Button>
+    </div>
+    <ul>
+      {serviceGroups.map((group) => (
+        <li>
+          <a href={`${servicesPath}#services-${group.id}`}>
+            <ServiceTile id={group.id} />
+            <h3>{group.name[locale]}</h3>
+            <p>{group.description[locale]}</p>
+            <strong>{formatStartingPrice(group)}</strong>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .columns {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  }
+
+  .heading {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  h2 {
+    font-size: var(--text-heading);
+  }
+
+  .heading p {
+    max-width: 26rem;
+    margin-bottom: 0.5rem;
+    color: var(--color-muted);
+    font-size: var(--text-lead);
+    line-height: 1.5;
+  }
+
+  li {
+    border-top: 1px solid var(--color-line);
+  }
+
+  li:last-child {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.35rem 1.25rem;
+    padding-block: 1.5rem;
+    text-decoration: none;
+  }
+
+  a :global(svg) {
+    grid-row: 1 / span 3;
+    transition: transform var(--duration-medium) var(--ease-out);
+  }
+
+  a:hover :global(svg) {
+    transform: translateY(-6px);
+  }
+
+  h3 {
+    font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color var(--duration-fast);
+  }
+
+  a:hover h3 {
+    text-decoration-color: var(--color-highlight);
+  }
+
+  li p {
+    max-width: 30rem;
+    color: var(--color-muted);
+  }
+
+  strong {
+    font-weight: 620;
+  }
+
+  @media (min-width: 40rem) {
+    a {
+      grid-template-columns: 6rem minmax(0, 1fr) auto;
+      gap: 0.4rem 1.75rem;
+    }
+
+    a :global(svg) {
+      grid-row: 1 / span 2;
+    }
+
+    li p {
+      grid-area: 2 / 2;
+    }
+
+    strong {
+      grid-area: 1 / 3;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+    }
+  }
+</style>

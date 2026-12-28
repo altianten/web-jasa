@@ -1,0 +1,300 @@
+---
+import ProjectCover from "@/components/ProjectCover.astro";
+import ClosingCall from "@/components/sections/ClosingCall.astro";
+import { projects, type Project } from "@/content/projects";
+import { fillTemplate, getDictionary, localeRoutes, type Locale } from "@/i18n";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { localizedPath, pagePaths, projectPath } from "@/lib/paths";
+
+export const getStaticPaths = () =>
+  localeRoutes.flatMap(({ params, props }) =>
+    projects.map((project, index) => ({
+      params: { ...params, slug: project.slug },
+      props: { ...props, project, nextProject: projects[(index + 1) % projects.length] },
+    })),
+  );
+
+interface Props {
+  locale: Locale;
+  project: Project;
+  nextProject: Project;
+}
+
+const { locale, project, nextProject } = Astro.props;
+const { meta, work: text } = getDictionary(locale);
+const title = project.title[locale];
+
+const story = [
+  { heading: text.challenge, body: project.challenge[locale] },
+  { heading: text.solution, body: project.solution[locale] },
+  { heading: text.result, body: project.result[locale] },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  title={fillTemplate(meta.projectTitle, { title })}
+  description={project.summary[locale]}
+  path={`${pagePaths.work}${project.slug}/`}
+>
+  <article class="container">
+    <header>
+      <a class="back" href={localizedPath(locale, pagePaths.work)}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M14 8H2.5M7 3 2 8l5 5"></path>
+        </svg>
+        {text.back}
+      </a>
+      <h1>{title}</h1>
+      <p>{project.summary[locale]}</p>
+    </header>
+
+    <div class="cover">
+      <ProjectCover
+        project={project}
+        locale={locale}
+        sizes="(min-width: 84rem) 80rem, 92vw"
+        isPriority
+      />
+    </div>
+
+    <dl class="metrics">
+      {project.metrics.map(({ value, label }) => (
+        <div>
+          <dt>{label[locale]}</dt>
+          <dd>{value[locale]}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="columns">
+      <div class="story">
+        {story.map(({ heading, body }) => (
+          <section>
+            <h2>{heading}</h2>
+            <p>{body}</p>
+          </section>
+        ))}
+      </div>
+      <aside>
+        <h2>{text.features}</h2>
+        <ul>
+          {project.features[locale].map((feature) => (
+            <li>{feature}</li>
+          ))}
+        </ul>
+        <h2>{text.stack}</h2>
+        <p>{project.stack.join(", ")}</p>
+      </aside>
+    </div>
+  </article>
+
+  <a class="container next" href={projectPath(locale, nextProject.slug)}>
+    <div class="next-cover">
+      <ProjectCover project={nextProject} locale={locale} sizes="20rem" hasMat />
+    </div>
+    <span>{text.next}</span>
+    <strong>{nextProject.title[locale]}</strong>
+  </a>
+
+  <ClosingCall locale={locale} title={text.contactTitle} action={text.contactAction} />
+</BaseLayout>
+
+<style>
+  article {
+    padding-block: clamp(1.5rem, 4vw, 3rem) var(--section-space);
+  }
+
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    max-width: 52rem;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+    padding-block: 0.5rem;
+    color: var(--color-muted);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .back svg {
+    width: 1rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .back:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .back:hover {
+    color: var(--color-ink);
+  }
+
+  h1 {
+    font-size: var(--text-display);
+  }
+
+  header p {
+    max-width: 42rem;
+    color: var(--color-muted);
+    font-size: var(--text-lead);
+    line-height: 1.5;
+  }
+
+  .cover {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .cover :global(.project-cover) {
+    view-transition-name: project-cover;
+  }
+
+  .metrics {
+    margin-top: 1rem;
+  }
+
+  .metrics div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .metrics dt {
+    color: var(--color-muted);
+  }
+
+  .metrics dd {
+    font-size: var(--text-title);
+    font-stretch: 112%;
+    font-weight: 640;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 40rem) {
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      gap: 1.5rem 2.5rem;
+      margin-top: 0;
+      padding-block: clamp(2rem, 4vw, 3rem);
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .metrics div {
+      flex-direction: column-reverse;
+      align-items: start;
+      justify-content: flex-end;
+      gap: 0.25rem;
+      padding-block: 0;
+      border-bottom: 0;
+    }
+
+    .metrics dd {
+      font-size: var(--text-heading);
+    }
+  }
+
+  .columns {
+    display: grid;
+    gap: 3rem clamp(3rem, 8vw, 7rem);
+    padding-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .story {
+    display: grid;
+    align-content: start;
+    gap: 2.75rem;
+  }
+
+  h2 {
+    font-size: var(--text-title);
+  }
+
+  .story p {
+    max-width: 40rem;
+    margin-top: 0.75rem;
+    font-size: var(--text-lead);
+    line-height: 1.6;
+  }
+
+  aside ul {
+    margin-block: 0.75rem 2.5rem;
+  }
+
+  aside li {
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--color-line);
+    line-height: 1.5;
+  }
+
+  aside p {
+    margin-top: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  .next {
+    display: grid;
+    gap: 0.35rem clamp(1.5rem, 4vw, 3.5rem);
+    margin-bottom: var(--section-space);
+    text-decoration: none;
+  }
+
+  .next-cover {
+    margin-bottom: 1rem;
+  }
+
+  .next span {
+    color: var(--color-muted);
+  }
+
+  .next strong {
+    font-size: var(--text-heading);
+    font-stretch: 112%;
+    font-weight: 640;
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    overflow-wrap: anywhere;
+    text-decoration: underline transparent 3px;
+    text-underline-offset: 0.16em;
+    transition: text-decoration-color var(--duration-fast);
+  }
+
+  .next:hover strong {
+    text-decoration-color: var(--color-highlight);
+  }
+
+  @media (min-width: 40rem) {
+    .next {
+      grid-template-columns: 18rem minmax(0, 1fr);
+    }
+
+    .next-cover {
+      grid-row: span 2;
+      margin-bottom: 0;
+    }
+
+    .next span {
+      align-self: end;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .columns {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+  }
+</style>

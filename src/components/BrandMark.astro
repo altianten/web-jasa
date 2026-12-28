@@ -1,0 +1,36 @@
+---
+/** Tiga lapisan bertumpuk, bentuk kecil dari gambar di halaman utama. */
+---
+
+<svg class="mark" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+  <path class="base" d="M12 13.5 21 18l-9 4.5L3 18z"></path>
+  <path class="middle" d="M12 8 21 12.5 12 17l-9-4.5z"></path>
+  <path class="top" d="M12 1.5 21 6l-9 4.5L3 6z"></path>
+</svg>
+
+<style>
+  .base {
+    fill: var(--color-apricot);
+  }
+
+  .middle {
+    fill: var(--color-ink);
+    opacity: 0.45;
+  }
+
+  .top {
+    fill: var(--color-ink);
+  }
+
+  path {
+    transition: transform var(--duration-medium) var(--ease-out);
+  }
+
+  :global(a:hover) .base {
+    transform: translateY(1px);
+  }
+
+  :global(a:hover) .top {
+    transform: translateY(-1px);
+  }
+</style>

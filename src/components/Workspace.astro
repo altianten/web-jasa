@@ -1,0 +1,236 @@
+---
+/**
+ * Meja kerja di Lombok. Jam dinding dan langit di jendela mengikuti waktu setempat
+ * yang sebenarnya (lihat scripts/workspace.ts), bukan tema halaman.
+ */
+import WeavePatterns from "@/components/WeavePatterns.astro";
+
+const clockMarks = Array.from({ length: 12 }, (_, index) => index * 30);
+const chartBars = [26, 40, 34, 52, 46, 66, 78];
+---
+
+<figure data-workspace data-sky="day">
+  <svg viewBox="0 0 600 480" aria-hidden="true">
+    <WeavePatterns prefix="desk" />
+    <rect class="room" width="600" height="480" rx="14"></rect>
+
+    <clipPath id="desk-window">
+      <rect x="44" y="44" width="300" height="216" rx="8"></rect>
+    </clipPath>
+    <g clip-path="url(#desk-window)">
+      <rect class="sky" x="44" y="44" width="300" height="216"></rect>
+      <g class="night-only" fill="#ffe2c4">
+        <circle cx="84" cy="80" r="2"></circle>
+        <circle cx="150" cy="66" r="1.5"></circle>
+        <circle cx="190" cy="104" r="2"></circle>
+        <circle cx="318" cy="72" r="1.5"></circle>
+        <path d="M262 74a24 24 0 1 0 25 34 22 22 0 0 1-25-34z"></path>
+      </g>
+      <circle class="day-only" cx="270" cy="104" r="28" fill="#f6a67a"></circle>
+      <path class="mountain" d="M60 230 146 142l22-12 16 10 14-6 28 34 90 62z"></path>
+      <path d="M44 212c70-34 140-26 190-8s80 8 110-10v70H44z" fill="url(#desk-leaf)"></path>
+      <path d="M44 240c80-26 170-14 220-4s60 0 80-6v34H44z" fill="url(#desk-clay)"></path>
+    </g>
+    <path class="frame" d="M194 44v216M44 44h300v216H44z"></path>
+    <rect class="sill" x="32" y="256" width="324" height="14" rx="5"></rect>
+
+    <g transform="translate(462 112)">
+      <circle class="clock" r="52"></circle>
+      {clockMarks.map((angle) => (
+        <path
+          class="mark"
+          d={angle % 90 === 0 ? "M0-44v9" : "M0-44v4"}
+          transform={`rotate(${angle})`}
+        />
+      ))}
+      <path class="hand" d="M0 6v-28" data-hour-hand></path>
+      <path class="hand minute" d="M0 8v-42" data-minute-hand></path>
+      <circle class="pin" r="4"></circle>
+    </g>
+
+    <rect class="desk" y="408" width="600" height="72"></rect>
+    <rect class="desk-edge" y="408" width="600" height="8"></rect>
+
+    <g>
+      <path class="stand" d="M300 372h52l8 36h-68z"></path>
+      <rect class="stand" x="268" y="402" width="116" height="8" rx="4"></rect>
+      <rect class="screen" x="196" y="200" width="260" height="176" rx="12"></rect>
+      <rect x="208" y="212" width="236" height="152" rx="5" fill="#0b1613"></rect>
+      <g fill="#8cc4ae">
+        <rect x="222" y="228" width="52" height="7" rx="3.5"></rect>
+        <rect x="234" y="244" width="70" height="7" rx="3.5" opacity=".6"></rect>
+        <rect x="234" y="276" width="58" height="7" rx="3.5" opacity=".6"></rect>
+        <rect x="222" y="308" width="40" height="7" rx="3.5"></rect>
+        <rect x="234" y="324" width="62" height="7" rx="3.5" opacity=".6"></rect>
+      </g>
+      <g fill="#f6a67a">
+        <rect x="234" y="260" width="38" height="7" rx="3.5"></rect>
+        <rect x="234" y="292" width="76" height="7" rx="3.5"></rect>
+      </g>
+      {chartBars.map((height, index) => (
+        <rect
+          x={332 + index * 14}
+          y={346 - height}
+          width="9"
+          height={height}
+          rx="2"
+          fill={index === chartBars.length - 1 ? "#f6a67a" : "#2f9a78"}
+        />
+      ))}
+    </g>
+
+    <g>
+      <path class="glow night-only" d="M500 292 438 408h124z"></path>
+      <path class="arm" d="M548 404 566 330 520 284"></path>
+      <path class="shade" d="M494 296 512 262l34 18-18 34z"></path>
+      <rect class="shade" x="522" y="400" width="52" height="9" rx="4.5"></rect>
+    </g>
+
+    <g>
+      <path class="cup" d="M112 366h48v32a10 10 0 0 1-10 10h-28a10 10 0 0 1-10-10z"></path>
+      <path class="cup-handle" d="M160 376h6a9 9 0 0 1 0 18h-6"></path>
+      <rect x="40" y="394" width="60" height="14" rx="3" fill="#2f7a65"></rect>
+      <rect x="46" y="382" width="50" height="12" rx="3" fill="#f6a67a"></rect>
+    </g>
+  </svg>
+  <figcaption data-availability></figcaption>
+</figure>
+
+<script>
+  import { initAvailability } from "@/scripts/local-time";
+  import { initWorkspace } from "@/scripts/workspace";
+
+  const workspace = document.querySelector<HTMLElement>("[data-workspace]");
+  if (workspace) {
+    initWorkspace(workspace);
+    initAvailability(workspace.querySelector<HTMLElement>("[data-availability]")!);
+  }
+</script>
+
+<style>
+  figure {
+    --sky: #cfe5dd;
+    --mountain: #a5cdc1;
+    --weave-leaf: initial;
+    --weave-leaf-thread: initial;
+    --weave-clay: initial;
+    --weave-clay-thread: initial;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  figure[data-sky="night"] {
+    --sky: #12303a;
+    --mountain: #1b4450;
+    --weave-leaf: #1d5a50;
+    --weave-leaf-thread: #2f7a65;
+    --weave-clay: #8a4a2a;
+    --weave-clay-thread: #b56d45;
+  }
+
+  figure[data-sky="day"] .night-only,
+  figure[data-sky="night"] .day-only {
+    display: none;
+  }
+
+  figcaption {
+    min-height: 1.6em;
+    color: var(--color-muted);
+    font-size: 1rem;
+  }
+
+  svg {
+    width: 100%;
+  }
+
+  .room {
+    fill: var(--desk-room);
+  }
+
+  .sky {
+    fill: var(--sky);
+  }
+
+  .mountain {
+    fill: var(--mountain);
+  }
+
+  .frame {
+    fill: none;
+    stroke: var(--desk-frame);
+    stroke-width: 9;
+    stroke-linejoin: round;
+  }
+
+  .sill {
+    fill: var(--desk-frame);
+  }
+
+  .clock {
+    fill: var(--desk-frame);
+    stroke: #12463a;
+    stroke-width: 6;
+  }
+
+  .mark,
+  .hand {
+    stroke: var(--color-ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .hand {
+    stroke-width: 5.5;
+  }
+
+  .minute {
+    stroke-width: 3.5;
+  }
+
+  .pin {
+    fill: #f58b4c;
+  }
+
+  .desk {
+    fill: #b9683c;
+  }
+
+  .desk-edge {
+    fill: #d9874f;
+  }
+
+  .screen {
+    fill: #2a4a40;
+  }
+
+  .stand {
+    fill: #1b352d;
+  }
+
+  .arm {
+    fill: none;
+    stroke: var(--desk-lamp);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .shade {
+    fill: var(--desk-lamp);
+  }
+
+  .glow {
+    fill: #ffc27a;
+    opacity: 0.22;
+  }
+
+  .cup {
+    fill: #d9622a;
+  }
+
+  .cup-handle {
+    fill: none;
+    stroke: #d9622a;
+    stroke-width: 5;
+  }
+</style>

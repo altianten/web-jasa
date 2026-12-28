@@ -1,0 +1,248 @@
+---
+import LayerSheet from "@/components/LayerSheet.astro";
+import ServiceItem from "@/components/ServiceItem.astro";
+import ServiceTile from "@/components/ServiceTile.astro";
+import { maintenancePrice, serviceGroups } from "@/content/services";
+import { fillTemplate, getDictionary, type Locale } from "@/i18n";
+import { formatPriceRange } from "@/lib/currency";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getDictionary(locale).services;
+const maintenanceNote = fillTemplate(text.maintenance, {
+  price: formatPriceRange(maintenancePrice, locale),
+});
+---
+
+<header class="container">
+  <div>
+    <h1>{text.title}</h1>
+    <p>{text.intro}</p>
+  </div>
+  <ul>
+    {serviceGroups.map((group) => (
+      <li>
+        <a href={`#services-${group.id}`}>
+          <ServiceTile id={group.id} />
+          {group.name[locale]}
+        </a>
+      </li>
+    ))}
+  </ul>
+</header>
+
+{serviceGroups.map((group) => (
+  <section
+    class:list={["band", group.id, { field: group.id === "ai" }]}
+    id={`services-${group.id}`}
+    aria-labelledby={`services-${group.id}-title`}
+  >
+    <div class="container columns">
+      <div class="group">
+        <h2 id={`services-${group.id}-title`}>{group.name[locale]}</h2>
+        <p>{group.description[locale]}</p>
+        <LayerSheet id={group.id} />
+      </div>
+      <div class="list">
+        {group.services.map((service) => (
+          <ServiceItem
+            service={service}
+            locale={locale}
+            groupName={`services-${group.id}`}
+            isOpen={group.services.length === 1}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+))}
+
+<p class="container maintenance">{maintenanceNote}</p>
+
+<style>
+  header {
+    display: grid;
+    align-items: end;
+    gap: 2rem clamp(2.5rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 4vw, 3.5rem);
+  }
+
+  h1 {
+    font-size: var(--text-display);
+  }
+
+  header p {
+    margin-top: 1.25rem;
+    max-width: 34rem;
+    color: var(--color-muted);
+    font-size: var(--text-lead);
+    line-height: 1.5;
+  }
+
+  header ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1.5rem;
+  }
+
+  header a {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 3rem;
+    font-weight: 620;
+    line-height: 1.25;
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--duration-fast);
+  }
+
+  header a:hover {
+    text-decoration-color: var(--color-highlight);
+  }
+
+  header a :global(svg) {
+    flex: none;
+    width: 3.5rem;
+    transition: transform var(--duration-medium) var(--ease-out);
+  }
+
+  header a:hover :global(svg) {
+    transform: translateY(-4px);
+  }
+
+  /* Tiap bidang punya ruang warnanya sendiri, dari yang paling terang ke paling gelap. */
+  .band {
+    padding-block: clamp(2.5rem, 4.5vw, 4rem);
+    background: var(--band, var(--color-ground));
+    color: var(--color-ink);
+  }
+
+  .web {
+    --band: var(--band-web);
+  }
+
+  .design {
+    --band: var(--band-design);
+  }
+
+  .data {
+    --band: var(--band-data);
+    --color-muted: var(--band-data-muted);
+    --color-line: var(--band-data-line);
+    --color-surface: var(--band-data-surface);
+  }
+
+  .ai {
+    --band: var(--color-field);
+    --color-surface: var(--color-field-raised);
+    --layer-ai: var(--band-ai-sheet);
+    --layer-ai-edge: var(--band-ai-sheet-edge);
+  }
+
+  .columns {
+    display: grid;
+    gap: 1.5rem clamp(2.5rem, 6vw, 6rem);
+  }
+
+  .group {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+
+  h2 {
+    font-size: var(--text-display);
+    line-height: 1.02;
+    letter-spacing: -0.032em;
+  }
+
+  .group p {
+    max-width: 26rem;
+    color: var(--color-muted);
+    font-size: var(--text-lead);
+    line-height: 1.5;
+  }
+
+  /* Di HP dan tablet gambarnya berdiri di samping judul supaya halaman tidak memanjang. */
+  @media (max-width: 59.99rem) {
+    .group {
+      grid-template-columns: minmax(0, 1fr) clamp(7.5rem, 32vw, 15rem);
+      align-items: center;
+    }
+
+    .group h2 {
+      align-self: end;
+    }
+
+    .group p {
+      align-self: start;
+    }
+
+    .group :global(.stage) {
+      grid-area: 1 / 2 / span 2;
+    }
+  }
+
+  @media (max-width: 39.99rem) {
+    header ul {
+      grid-template-columns: repeat(2, auto);
+      justify-content: space-between;
+      column-gap: 0.75rem;
+    }
+
+    header a {
+      gap: 0.6rem;
+    }
+
+    header a :global(svg) {
+      width: 2.5rem;
+    }
+
+    .group {
+      column-gap: 1rem;
+    }
+
+    .group h2 {
+      grid-column: 1 / -1;
+    }
+
+    .group :global(.stage) {
+      grid-area: 2 / 2;
+    }
+  }
+
+  .maintenance {
+    padding-block: clamp(2.5rem, 4.5vw, 4rem);
+    font-size: var(--text-title);
+    font-stretch: 106%;
+    font-weight: 560;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 60rem) {
+    header,
+    .columns {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+    }
+
+    header {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+
+    .group {
+      position: sticky;
+      top: calc(var(--header-height) + 2rem);
+      align-self: start;
+    }
+
+    .group :global(.stage) {
+      width: min(100%, 21rem);
+      margin-block: 0.75rem 0;
+    }
+  }
+</style>

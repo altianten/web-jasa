@@ -1,0 +1,75 @@
+---
+/** Satu lapisan dari gambar utama, ditampilkan sendiri dalam ukuran besar. */
+import LayerData from "@/components/hero/LayerData.astro";
+import LayerDesign from "@/components/hero/LayerDesign.astro";
+import LayerLogic from "@/components/hero/LayerLogic.astro";
+import LayerWeb from "@/components/hero/LayerWeb.astro";
+import type { ServiceGroup } from "@/content/services";
+
+interface Props {
+  id: ServiceGroup["id"];
+}
+
+const artworks = { web: LayerWeb, design: LayerDesign, data: LayerData, ai: LayerLogic };
+
+const { id } = Astro.props;
+const Artwork = artworks[id];
+---
+
+<div class="stage" aria-hidden="true">
+  <div class="sheet" style={`--face: var(--layer-${id}); --edge: var(--layer-${id}-edge)`}>
+    <Artwork />
+  </div>
+</div>
+
+<style>
+  /* Ukuran memakai cqi (1% lebar .stage), jadi gambar menyusut utuh. */
+  .stage {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 1 / 0.64;
+  }
+
+  .sheet {
+    position: absolute;
+    top: calc(50% - 27cqi);
+    left: 8.5cqi;
+    width: 83cqi;
+    height: 54cqi;
+    border-radius: 3.6cqi;
+    background: var(--face);
+    box-shadow:
+      -1px 1px 0 var(--edge),
+      -2px 2px 0 var(--edge),
+      -3px 3px 0 var(--edge),
+      -4px 4px 0 var(--edge),
+      -5px 5px 0 var(--edge),
+      -6px 6px 0 var(--edge),
+      -7px 7px 0 var(--edge),
+      -8px 8px 0 var(--edge),
+      -26px 26px 34px -6px rgb(6 24 18 / 0.28);
+    transform: rotateX(54deg) rotateZ(-45deg);
+  }
+
+  .sheet :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Lembar turun ke tempatnya saat bagian ini masuk layar. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .sheet {
+        animation: settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+    }
+  }
+
+  @keyframes settle {
+    from {
+      transform: rotateX(54deg) rotateZ(-45deg) translateZ(4rem);
+    }
+  }
+</style>

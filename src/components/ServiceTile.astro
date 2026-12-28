@@ -1,0 +1,108 @@
+---
+import type { ServiceGroup } from "@/content/services";
+
+interface Props {
+  id: ServiceGroup["id"];
+}
+
+const { id } = Astro.props;
+
+/** Membaringkan gambar datar 100 x 100 di permukaan ubin, searah dengan lapisan di gambar utama. */
+const SURFACE_TRANSFORM = "matrix(0.44 -0.25 0.44 0.25 4 28)";
+
+const dots = [20, 40, 60, 80].flatMap((x, column) =>
+  [20, 40, 60, 80].map((y, row) => ({ x, y, radius: column + row >= 3 ? 7 : 3 })),
+);
+---
+
+<svg
+  viewBox="4 3 88 57"
+  aria-hidden="true"
+  style={`--face: var(--layer-${id}); --edge: var(--layer-${id}-edge)`}
+>
+  <path class="edge" d="M4 28v7l44 25 44-25v-7z"></path>
+  <path class="face" d="M48 3 92 28 48 53 4 28z"></path>
+  <g transform={SURFACE_TRANSFORM}>
+    {id === "web" && (
+      <>
+        <rect class="ink" x="14" y="16" width="34" height="9" rx="4" />
+        <rect class="accent" x="70" y="16" width="16" height="9" rx="4" />
+        <rect class="picture" x="14" y="36" width="72" height="26" rx="5" />
+        <rect class="soft" x="14" y="73" width="50" height="9" rx="4" />
+      </>
+    )}
+    {id === "design" && (
+      <>
+        <rect class="outline" x="22" y="22" width="56" height="56" />
+        {[22, 78].map((x) =>
+          [22, 78].map((y) => <rect class="handle" x={x - 7} y={y - 7} width="14" height="14" />),
+        )}
+      </>
+    )}
+    {id === "data" && dots.map(({ x, y, radius }) => <circle cx={x} cy={y} r={radius} />)}
+    {id === "ai" && (
+      <>
+        <path class="link" d="M24 24 76 50 24 76M24 24v52" />
+        <circle class="node" cx="24" cy="24" r="10" />
+        <circle class="node" cx="24" cy="76" r="10" />
+        <circle class="accent" cx="76" cy="50" r="13" />
+      </>
+    )}
+  </g>
+</svg>
+
+<style>
+  svg {
+    overflow: visible;
+  }
+
+  .face {
+    fill: var(--face);
+  }
+
+  .edge {
+    fill: var(--edge);
+  }
+
+  .ink {
+    fill: var(--color-ink);
+  }
+
+  .soft {
+    fill: color-mix(in srgb, var(--color-ink) 26%, var(--face));
+  }
+
+  .accent {
+    fill: #f6a67a;
+  }
+
+  .picture {
+    fill: #6fae97;
+  }
+
+  .outline {
+    fill: none;
+    stroke: color-mix(in srgb, var(--color-ink) 62%, transparent);
+    stroke-width: 4;
+  }
+
+  .handle {
+    fill: #ffffff;
+    stroke: #d9622a;
+    stroke-width: 4;
+  }
+
+  circle:not([class]) {
+    fill: #5a2609;
+  }
+
+  .link {
+    fill: none;
+    stroke: rgb(241 246 242 / 0.45);
+    stroke-width: 4;
+  }
+
+  .node {
+    fill: #bfe3e0;
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+import "@fontsource-variable/mona-sans/wdth.css";
+import monaSansUrl from "@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url";
+import "@/styles/tokens.css";
+import "@/styles/base.css";
+import "@/styles/motion.css";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import { siteConfig } from "@/config/site";
+import { getDictionary, locales, type Locale } from "@/i18n";
+import { assetPath, localizedPath } from "@/lib/paths";
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Alamat halaman tanpa awalan bahasa, dipakai untuk tombol ganti bahasa. */
+  path: string;
+}
+
+const { locale, title, description, path } = Astro.props;
+const text = getDictionary(locale);
+const absoluteUrl = (pathname: string) =>
+  Astro.site ? new URL(pathname, Astro.site).href : undefined;
+const pageUrl = absoluteUrl(localizedPath(locale, path));
+const previewImageUrl = absoluteUrl(assetPath("/og-image.png"));
+---
+
+<!doctype html>
+<html lang={locale} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={locale === "id" ? "id_ID" : "en_US"} />
+    {previewImageUrl && <meta property="og:image" content={previewImageUrl} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {pageUrl && (
+      <>
+        <meta property="og:url" content={pageUrl} />
+        <link rel="canonical" href={pageUrl} />
+        {locales.map((code) => (
+          <link rel="alternate" hreflang={code} href={absoluteUrl(localizedPath(code, path))} />
+        ))}
+      </>
+    )}
+    {/* Langsung di halaman: kalau menunggu berkas CSS, browser keburu membatalkan animasinya. */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <meta name="theme-color" content="#f3f6f2" />
+    <link rel="icon" type="image/svg+xml" href={assetPath("/favicon.svg")} />
+    <link rel="preload" href={monaSansUrl} as="font" type="font/woff2" crossorigin />
+
+    {/* Dijalankan sebelum halaman digambar supaya tema tidak berkedip. Kunci sama dengan scripts/theme.ts. */}
+    <script is:inline>
+      (() => {
+        let savedTheme = null;
+        try {
+          savedTheme = localStorage.getItem("theme");
+        } catch {}
+        const systemTheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = savedTheme ?? systemTheme;
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">
+      {text.a11y.skipToContent}
+    </a>
+    <SiteHeader locale={locale} path={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} />
+
+    <script>
+      import "@/scripts/theme";
+      import "@/scripts/language-switch";
+    </script>
+  </body>
+</html>

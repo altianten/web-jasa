@@ -1,0 +1,44 @@
+---
+import ProjectCard from "@/components/ProjectCard.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import { projects } from "@/content/projects";
+import { getDictionary, type Locale } from "@/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getDictionary(locale).work;
+const [featuredProject, ...otherProjects] = projects;
+---
+
+<section class="section" id="work" aria-labelledby="work-title">
+  <div class="container">
+    <SectionHeading isPageTitle id="work-title" title={text.title} intro={text.intro} />
+    <ProjectCard project={featuredProject} locale={locale} layout="wide" />
+    <div class="grid">
+      {otherProjects.map((project) => (
+        <ProjectCard project={project} locale={locale} />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .section {
+    background: var(--color-sunken);
+  }
+
+  .grid {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  @media (min-width: 40rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
