@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets";
 import DocumentAgent from "@/components/covers/DocumentAgent.astro";
-import WovenMap from "@/components/covers/WovenMap.astro";
 import type { Project } from "@/content/projects";
 import { fillTemplate, getDictionary, type Locale } from "@/i18n";
 
@@ -36,7 +35,7 @@ const alt = fillTemplate(cover.type === "screenshot" ? text.screenshotAlt : text
     />
   ) : (
     <div class="illustration" role="img" aria-label={alt}>
-      {cover.name === "woven-map" ? <WovenMap /> : <DocumentAgent />}
+      <DocumentAgent />
     </div>
   )}
 </div>

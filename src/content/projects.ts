@@ -4,12 +4,13 @@ import edutrack from "@/assets/projects/edutrack.webp";
 import marketpulse from "@/assets/projects/marketpulse.webp";
 import salesvision from "@/assets/projects/salesvision.webp";
 import studentdrop from "@/assets/projects/studentdrop.webp";
+import tingkirLor from "@/assets/projects/tingkir-lor.webp";
 import type { Localized } from "@/i18n";
 
 /** Proyek tanpa screenshot memakai ilustrasi dari components/covers. */
 export type ProjectCover =
   | { type: "screenshot"; image: ImageMetadata; mat: "apricot" | "sky" | "sage" }
-  | { type: "illustration"; name: "woven-map" | "document-agent" };
+  | { type: "illustration"; name: "document-agent" };
 
 export interface Project {
   slug: string;
@@ -134,8 +135,9 @@ export const projects: Project[] = [
       id: "Website wisata untuk Desa Tingkir Lor di Salatiga, yang untuk pertama kalinya membawa UMKM kain dan pakaian, wisata alam, budaya Jawa, dan wisata religinya ke internet.",
     },
     cover: {
-      type: "illustration",
-      name: "woven-map",
+      type: "screenshot",
+      image: tingkirLor,
+      mat: "sky",
     },
     metrics: [
       {
