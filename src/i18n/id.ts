@@ -84,6 +84,9 @@ export const id = {
   work: {
     title: "Proyek yang sudah jalan",
     intro: "Dibuat untuk sekolah, UMKM, distributor, dan desa wisata.",
+    filterLabel: "Tampilkan proyek",
+    filterAll: "Semua",
+    filterStatus: "{count} proyek ditampilkan",
     openProject: "Lihat cerita proyeknya",
     back: "Semua proyek",
     challenge: "Masalahnya",

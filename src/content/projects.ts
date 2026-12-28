@@ -5,6 +5,7 @@ import marketpulse from "@/assets/projects/marketpulse.webp";
 import salesvision from "@/assets/projects/salesvision.webp";
 import studentdrop from "@/assets/projects/studentdrop.webp";
 import tingkirLor from "@/assets/projects/tingkir-lor.webp";
+import type { ServiceGroup } from "@/content/services";
 import type { Localized } from "@/i18n";
 
 /** Proyek tanpa screenshot memakai ilustrasi dari components/covers. */
@@ -16,6 +17,8 @@ export interface Project {
   slug: string;
   title: Localized;
   category: Localized;
+  /** Bidang untuk filter di halaman Proyek. Satu proyek boleh masuk beberapa bidang. */
+  fields: ServiceGroup["id"][];
   highlight: Localized;
   summary: Localized;
   cover: ProjectCover;
@@ -31,6 +34,7 @@ export interface Project {
 export const projects: Project[] = [
   {
     slug: "salesvision",
+    fields: ["data"],
     title: {
       id: "SalesVision Dashboard",
       en: "SalesVision Dashboard",
@@ -118,6 +122,7 @@ export const projects: Project[] = [
   },
   {
     slug: "tingkir-lor",
+    fields: ["web"],
     title: {
       en: "Tingkir Lor Village Tourism",
       id: "Desa Wisata Tingkir Lor",
@@ -204,6 +209,7 @@ export const projects: Project[] = [
   },
   {
     slug: "competitor-intelligence-agent",
+    fields: ["ai"],
     title: {
       id: "Competitor Intelligence Agent",
       en: "Competitor Intelligence Agent",
@@ -299,6 +305,7 @@ export const projects: Project[] = [
   },
   {
     slug: "edutrack",
+    fields: ["web", "data"],
     title: {
       id: "EduTrack Dashboard",
       en: "EduTrack Dashboard",
@@ -384,6 +391,7 @@ export const projects: Project[] = [
   },
   {
     slug: "studentdrop",
+    fields: ["data", "ai"],
     title: {
       id: "StudentDrop ML Model",
       en: "StudentDrop ML Model",
@@ -471,6 +479,7 @@ export const projects: Project[] = [
   },
   {
     slug: "marketpulse",
+    fields: ["data"],
     title: {
       id: "MarketPulse EDA",
       en: "MarketPulse EDA",
@@ -558,6 +567,7 @@ export const projects: Project[] = [
   },
   {
     slug: "arunika-portfolio",
+    fields: ["web"],
     title: {
       id: "Arunika Portfolio",
       en: "Arunika Portfolio",

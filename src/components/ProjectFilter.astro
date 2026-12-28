@@ -1,0 +1,161 @@
+---
+import BrandMark from "@/components/BrandMark.astro";
+import ServiceTile from "@/components/ServiceTile.astro";
+import { projects } from "@/content/projects";
+import { serviceGroups } from "@/content/services";
+import { getDictionary, type Locale } from "@/i18n";
+import { ALL_FIELDS } from "@/lib/project-fields";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getDictionary(locale).work;
+
+/** Bidang yang belum punya proyek tidak ikut ditampilkan. */
+const fields = serviceGroups
+  .map(({ id, name }) => ({
+    id,
+    name: name[locale],
+    count: projects.filter((project) => project.fields.includes(id)).length,
+  }))
+  .filter(({ count }) => count > 0);
+---
+
+<form data-project-filter>
+  <fieldset>
+    <legend class="visually-hidden">{text.filterLabel}</legend>
+    <label>
+      <input type="radio" name="field" value={ALL_FIELDS} checked />
+      <BrandMark />
+      <span class="name">{text.filterAll}</span>
+      <span class="count">{projects.length}</span>
+    </label>
+    {fields.map(({ id, name, count }) => (
+      <label>
+        <input type="radio" name="field" value={id} />
+        <ServiceTile id={id} />
+        <span class="name">{name}</span>
+        <span class="count">{count}</span>
+      </label>
+    ))}
+  </fieldset>
+  <p class="visually-hidden" role="status" data-filter-status></p>
+</form>
+
+<script>
+  import { initProjectFilter } from "@/scripts/project-filter";
+
+  const form = document.querySelector<HTMLFormElement>("[data-project-filter]");
+  if (form) initProjectFilter(form);
+</script>
+
+<style>
+  form {
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem clamp(1.75rem, 3.5vw, 3rem);
+  }
+
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 3rem;
+    color: var(--color-muted);
+    font-weight: 620;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: color var(--duration-fast);
+  }
+
+  /* Input asli tetap ada untuk keyboard dan pembaca layar, hanya tidak terlihat. */
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label :global(svg) {
+    flex: none;
+    width: 2.75rem;
+    height: auto;
+    transition: transform var(--duration-medium) var(--ease-out);
+  }
+
+  label :global(.mark) {
+    width: 2rem;
+  }
+
+  .name {
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.45em;
+    transition: text-decoration-color var(--duration-fast);
+  }
+
+  .count {
+    color: var(--color-muted);
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
+  }
+
+  label:hover,
+  label:has(:checked) {
+    color: var(--color-ink);
+  }
+
+  label:hover :global(svg),
+  label:has(:checked) :global(svg) {
+    transform: translateY(-3px);
+  }
+
+  label:has(:checked) .name {
+    text-decoration-color: var(--color-highlight);
+  }
+
+  label:has(:focus-visible) {
+    outline: 2px solid var(--color-highlight);
+    outline-offset: 4px;
+    border-radius: var(--radius-small);
+  }
+
+  @media (max-width: 39.99rem) {
+    fieldset {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+    }
+
+    label {
+      gap: 0.6rem;
+    }
+
+    label :global(svg) {
+      width: 2.5rem;
+    }
+
+    /* Selebar ikon lain supaya namanya sejajar. */
+    label :global(.mark) {
+      width: 2.5rem;
+      height: 2rem;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    label {
+      gap: 0.4rem;
+    }
+
+    label :global(svg),
+    label :global(.mark) {
+      width: 2rem;
+    }
+  }
+</style>

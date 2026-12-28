@@ -23,7 +23,7 @@ const coverSizes = isLarge
   : "(min-width: 60rem) 38rem, (min-width: 40rem) 46vw, 92vw";
 ---
 
-<article class:list={["project", layout]} data-project-card>
+<article class:list={["project", layout]} data-project-card data-fields={project.fields.join(" ")}>
   <ProjectCover project={project} locale={locale} sizes={coverSizes} hasMat />
   <div class="copy">
     <Heading class="title">
@@ -59,6 +59,10 @@ const coverSizes = isLarge
     display: grid;
     align-content: start;
     gap: 1.25rem;
+  }
+
+  .project[hidden] {
+    display: none;
   }
 
   .project :global(img),

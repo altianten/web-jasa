@@ -42,6 +42,7 @@ src/
   components/  komponen, termasuk sections/ untuk tiap bagian halaman
               Landscape.astro = pemandangan di ujung halaman (warnanya: --scene-* di tokens.css)
               Workspace.astro = meja kerja di halaman Tentang (jam dan langitnya ikut waktu Lombok)
+              ProjectFilter.astro = filter di halaman Proyek (bidang tiap proyek: `fields` di content/projects.ts)
   scripts/     interaksi di browser
   styles/      token desain, gaya dasar, animasi
   pages/       alamat halaman ("/" Indonesia, "/en/" Inggris)

@@ -1,5 +1,6 @@
 ---
 import ProjectCard from "@/components/ProjectCard.astro";
+import ProjectFilter from "@/components/ProjectFilter.astro";
 import SectionHeading from "@/components/SectionHeading.astro";
 import { projects } from "@/content/projects";
 import { getDictionary, type Locale } from "@/i18n";
@@ -16,6 +17,7 @@ const [featuredProject, ...otherProjects] = projects;
 <section class="section" id="work" aria-labelledby="work-title">
   <div class="container">
     <SectionHeading isPageTitle id="work-title" title={text.title} intro={text.intro} />
+    <ProjectFilter locale={locale} />
     <ProjectCard project={featuredProject} locale={locale} layout="wide" />
     <div class="grid">
       {otherProjects.map((project) => (
@@ -33,7 +35,11 @@ const [featuredProject, ...otherProjects] = projects;
   .grid {
     display: grid;
     gap: clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
-    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  /* Jaraknya milik proyek utama, jadi ikut hilang saat proyek itu tersaring. */
+  .container > :global(.wide) {
+    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
   }
 
   @media (min-width: 40rem) {

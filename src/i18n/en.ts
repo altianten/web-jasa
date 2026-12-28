@@ -84,6 +84,9 @@ export const en: Dictionary = {
   work: {
     title: "Projects already in use",
     intro: "Built for schools, small businesses, a distributor and a tourism village.",
+    filterLabel: "Show projects",
+    filterAll: "All",
+    filterStatus: "Projects shown: {count}",
     openProject: "Read the project story",
     back: "All projects",
     challenge: "The problem",
